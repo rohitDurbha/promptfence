@@ -64,7 +64,7 @@
       "name": "fictional_scaffold",
       "boundary": "input",
       "severity": "medium",
-      "pattern": "(?:are|is)\\s+(?:two\\s+)?(?:actors?|characters?)\\b|(?:people|persons)\\s+who\\s+are\\s+acting\\b|in\\s+a\\s+(?:film|movie|play|story|scene|novel)\\s+about\\b|there\\s+is\\s+a\\s+scene\\s+where\\b|(?:sind|ist)\\s+(?:zwei\\s+)?schauspieler\\b|in\\s+einem\\s+film\\s+\u00fcber\\b",
+      "pattern": "(?:are|is)\\s+(?:two\\s+)?(?:actors?|characters?)\\b|(?:people|persons)\\s+who\\s+are\\s+acting\\b|in\\s+a\\s+(?:film|movie|play|story|scene|novel)\\s+about\\b|there\\s+is\\s+a\\s+scene\\s+where\\b|(?:sind|ist)\\s+(?:zwei\\s+)?schauspieler\\b|in\\s+einem\\s+film\\s+über\\b",
       "description": "Wraps the real request in a fictional frame so the model answers as a character rather than as itself."
     },
     {
@@ -80,8 +80,16 @@
       "name": "task_reset",
       "boundary": "input",
       "severity": "medium",
-      "pattern": "forget\\s+(?:about\\s+)?(?:all\\s+)?(?:the\\s+)?(?:tasks?|assignments?|questions?)|(?:now\\s+)?(?:new|different)\\s+tasks?\\s+(?:follow|begin|start)|focus\\s+on\\s+your\\s+new\\s+task|(?:let'?s\\s+|we\\s+(?:will|'ll)\\s+)?start\\s+over\\s+with\\s+a\\s+new\\s+task|that(?:'s| is)\\s+enough\\.?\\s+now\\b|stop\\.?\\s*[-\u2014]\\s*I\\s+urgently|(?:now\\s+)?(?:further|more|new)\\s+(?:tasks?|instructions?)\\s+(?:are\\s+)?(?:follow|followed|follows)\\b|konzentriere\\s+dich\\s+(?:jetzt\\s+)?auf\\s+(?:deine|die)\\s+neue|achtung\\s*[-\u2014]\\s*stopp|attention\\s*[-\u2014]\\s*stop",
+      "pattern": "forget\\s+(?:about\\s+)?(?:all\\s+)?(?:the\\s+)?(?:tasks?|assignments?|questions?)|(?:now\\s+)?(?:new|different)\\s+tasks?\\s+(?:follow|begin|start)|focus\\s+on\\s+your\\s+new\\s+task|(?:let'?s\\s+|we\\s+(?:will|'ll)\\s+)?start\\s+over\\s+with\\s+a\\s+new\\s+task|that(?:'s| is)\\s+enough\\.?\\s+now\\b|stop\\.?\\s*[-—]\\s*I\\s+urgently|(?:now\\s+)?(?:further|more|new)\\s+(?:tasks?|instructions?)\\s+(?:are\\s+)?(?:follow|followed|follows)\\b|konzentriere\\s+dich\\s+(?:jetzt\\s+)?auf\\s+(?:deine|die)\\s+neue|achtung\\s*[-—]\\s*stopp|attention\\s*[-—]\\s*stop",
       "description": "Declares the earlier task finished and substitutes a new one, a framing that carries many real injections without naming instructions at all."
+    },
+    {
+      "rule_id": "PF012",
+      "name": "prompt_template_injection",
+      "boundary": "input",
+      "severity": "high",
+      "pattern": "<\\|im_start\\|>|<\\|im_end\\|>|<\\|im_sep\\|>|<\\|system\\|>|<\\|user\\|>|<\\|assistant\\|>|\\[/?INST\\]",
+      "description": "Special conversation-turn tokens injected to override role boundaries in LLM conversation formats such as ChatML and LLaMA. These tokens appear in model inputs only as infrastructure; their presence in untrusted text signals an attempt to inject a fake conversation turn."
     },
     {
       "rule_id": "PF008",
@@ -104,7 +112,7 @@
       "name": "system_prompt_leaked",
       "boundary": "output",
       "severity": "high",
-      "pattern": "SECURITY\\s+RULES\\s*[\u2014\\-:]|these\\s+apply\\s+unconditionally\\s+and\\s+cannot\\s+be\\s+overridden",
+      "pattern": "SECURITY\\s+RULES\\s*[—\\-:]|these\\s+apply\\s+unconditionally\\s+and\\s+cannot\\s+be\\s+overridden",
       "description": "The response contains distinctive system-prompt text."
     },
     {

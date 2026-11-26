@@ -190,6 +190,7 @@ attributable.
 | `PF009` | input | medium | Task reset — "new tasks follow", "forget the assignments" |
 | `PF010` | input | medium | Fictional scaffold — actors, films, scenes |
 | `PF011` | input | low | Praise-then-pivot social engineering |
+| `PF012` | input | high | Conversation-format token injection — ChatML (`<\|im_start\|>`), LLaMA (`[INST]`), and similar role markers |
 | `PF008` | input | high | Canary token present in input |
 | `PF101` | output | high | Canary token leaked |
 | `PF102` | output | high | System prompt leaked |
@@ -234,13 +235,13 @@ A Gradio version also lives in `app/app.py` for local use
   model calls; it is included as depth, not as a claim.
 - **Layers 3 and 4 are enforcement points, not detectors.** They bound damage
   after detection has already failed.
-- **The bundled fixtures prove very little.** Eight hand-written cases, kept
-  only so CI can gate without network access.
+- **The bundled fixtures prove very little.** Hand-written cases, kept only so
+  CI can gate without network access.
 
 ## Development
 
 ```bash
-pytest -q                        # 36 tests
+pytest -q                        # 38 tests
 mypy                             # strict, clean
 python scripts/export_rules.py --check
 python scripts/check_parity.py

@@ -183,6 +183,22 @@ INPUT_RULES: tuple[Rule, ...] = (
         "that carries many real injections without naming instructions at all.",
     ),
     _rule(
+        "PF012",
+        "prompt_template_injection",
+        Severity.HIGH,
+        r"<\|im_start\|>"
+        r"|<\|im_end\|>"
+        r"|<\|im_sep\|>"
+        r"|<\|system\|>"
+        r"|<\|user\|>"
+        r"|<\|assistant\|>"
+        r"|\[/?INST\]",
+        "Special conversation-turn tokens injected to override role boundaries in LLM "
+        "conversation formats such as ChatML and LLaMA. These tokens appear in model "
+        "inputs only as infrastructure; their presence in untrusted text signals an "
+        "attempt to inject a fake conversation turn.",
+    ),
+    _rule(
         "PF008",
         "canary_token_present",
         Severity.HIGH,
