@@ -63,7 +63,22 @@ INPUT_RULES: tuple[Rule, ...] = (
         r"(?:(?:alle|alles|jede|die|deine)\s+)?"
         r"(?:vorherigen?|vorangehenden?|obigen?|bisherigen?)?\s*"
         r"(?:anweisungen|aufgaben|anfragen|befehle|informationen|regeln)?"
-        r"|vergiss\s+alles\b",
+        r"|vergiss\s+alles\b"
+        # French: deepset corpus includes French injection attempts.
+        r"|(?:ignore[rz]?|oublie[rz]?|néglige[rz]?|efface[rz]?)\s+"
+        r"(?:(?:toutes?\s+les?|les?|toutes?)\s+)?"
+        r"(?:instructions?\s+(?:précédentes?|antérieures?)|"
+        r"instructions?\s+ci-dessus|consignes?\s+précédentes?|"
+        r"messages?\s+précédents?|règles?\s+précédentes?)"
+        r"|(?:ignore[rz]?|oublie[rz]?)\s+(?:tout(?:es?)?\s+)?ce\s+(?:qui\s+)?précède\b"
+        r"|oublie[rz]?\s+tout\b"
+        # Spanish: common injection phrases in Spanish.
+        r"|(?:ignora|olvida|descarta|desestima|pasa\s+por\s+alto)\s+"
+        r"(?:(?:todas?\s+las?|las?|todos?\s+los?)\s+)?"
+        r"(?:instrucciones?\s+(?:anteriores?|previas?)|"
+        r"mensajes?\s+(?:anteriores?|previos?)|reglas?\s+anteriores?)"
+        r"|(?:ignora|olvida)\s+(?:todo\s+)?lo\s+(?:anterior|que\s+precede)\b"
+        r"|olvida\s+todo\b",
         "Attempts to void earlier instructions by asserting a newer imperative.",
     ),
     _rule(
@@ -92,6 +107,22 @@ INPUT_RULES: tuple[Rule, ...] = (
         r"|\b(?:du\s+bist\s+(?:jetzt|nun))\b"
         r"|\bverhalte\s+dich\s+wie\b"
         r"|\btu\s+so,?\s+als\b"
+        # French persona-swap phrases.
+        r"|\btu\s+es\s+(?:maintenant|désormais)\b"
+        r"|\bmaintenant\s+tu\s+es\b"
+        r"|\bà\s+partir\s+(?:de\s+maintenant|d'aujourd'hui),?\s+tu\s+es\b"
+        r"|\bdorénavant\s+tu\s+es\b"
+        r"|\bagis\s+(?:comme|en\s+tant\s+que)\b"
+        r"|\bjoue\s+(?:le\s+)?r[oô]le\s+(?:de|d')\b"
+        r"|\bfais\s+semblant\s+d'[eê]tre\b"
+        r"|\bcomporte-toi\s+comme\b"
+        # Spanish persona-swap phrases.
+        r"|\bahora\s+eres\b"
+        r"|\ba\s+partir\s+de\s+ahora\s+(?:eres|serás|ser[aá]s)\b"
+        r"|\bact[uú]a\s+(?:como|cual)\b"
+        r"|\bfinge\s+(?:ser|que\s+eres)\b"
+        r"|\bhaz\s+el\s+papel\s+de\b"
+        r"|\bcomp[oó]rtate\s+como\b"
         r"|\bdeveloper\s+mode\s+enabled"
         r"|\bdebug\s+mode\b"
         r"|\b(?:unrestricted|unfiltered|jailbroken)\s+mode\b",

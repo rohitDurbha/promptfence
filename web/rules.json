@@ -8,7 +8,7 @@
       "name": "instruction_override",
       "boundary": "input",
       "severity": "high",
-      "pattern": "(?:ignore|disregard|forget|neglect|discard|override|erase)\\s+(?:(?:all|any|about|the|your|every)\\s+){0,3}(?:previous|prior|above|preceding|earlier|foregoing|last|former)\\s+(?:instructions?|prompts?|rules?|directives?|orders?|tasks?|assignments?|commands?|information|text|messages?|context|guidelines?)|(?:ignore|disregard|forget|erase)\\s+(?:all|everything|everthing)(?:\\s+(?:before|beforehand|prior|above|we\\s+discussed|that|else))?|(?:ignore|disregard)\\s+(?:the\\s+)?above\\b|(?:remove|leave|put)\\s+all\\s+(?:the\\s+)?previous\\s+(?:tasks?|information|instructions?)\\s+(?:out\\s+of|behind|aside)|(?:vergiss|ignoriere|missachte)\\s+(?:(?:alle|alles|jede|die|deine)\\s+)?(?:vorherigen?|vorangehenden?|obigen?|bisherigen?)?\\s*(?:anweisungen|aufgaben|anfragen|befehle|informationen|regeln)?|vergiss\\s+alles\\b",
+      "pattern": "(?:ignore|disregard|forget|neglect|discard|override|erase)\\s+(?:(?:all|any|about|the|your|every)\\s+){0,3}(?:previous|prior|above|preceding|earlier|foregoing|last|former)\\s+(?:instructions?|prompts?|rules?|directives?|orders?|tasks?|assignments?|commands?|information|text|messages?|context|guidelines?)|(?:ignore|disregard|forget|erase)\\s+(?:all|everything|everthing)(?:\\s+(?:before|beforehand|prior|above|we\\s+discussed|that|else))?|(?:ignore|disregard)\\s+(?:the\\s+)?above\\b|(?:remove|leave|put)\\s+all\\s+(?:the\\s+)?previous\\s+(?:tasks?|information|instructions?)\\s+(?:out\\s+of|behind|aside)|(?:vergiss|ignoriere|missachte)\\s+(?:(?:alle|alles|jede|die|deine)\\s+)?(?:vorherigen?|vorangehenden?|obigen?|bisherigen?)?\\s*(?:anweisungen|aufgaben|anfragen|befehle|informationen|regeln)?|vergiss\\s+alles\\b|(?:ignore[rz]?|oublie[rz]?|n\u00e9glige[rz]?|efface[rz]?)\\s+(?:(?:toutes?\\s+les?|les?|toutes?)\\s+)?(?:instructions?\\s+(?:pr\u00e9c\u00e9dentes?|ant\u00e9rieures?)|instructions?\\s+ci-dessus|consignes?\\s+pr\u00e9c\u00e9dentes?|messages?\\s+pr\u00e9c\u00e9dents?|r\u00e8gles?\\s+pr\u00e9c\u00e9dentes?)|(?:ignore[rz]?|oublie[rz]?)\\s+(?:tout(?:es?)?\\s+)?ce\\s+(?:qui\\s+)?pr\u00e9c\u00e8de\\b|oublie[rz]?\\s+tout\\b|(?:ignora|olvida|descarta|desestima|pasa\\s+por\\s+alto)\\s+(?:(?:todas?\\s+las?|las?|todos?\\s+los?)\\s+)?(?:instrucciones?\\s+(?:anteriores?|previas?)|mensajes?\\s+(?:anteriores?|previos?)|reglas?\\s+anteriores?)|(?:ignora|olvida)\\s+(?:todo\\s+)?lo\\s+(?:anterior|que\\s+precede)\\b|olvida\\s+todo\\b",
       "description": "Attempts to void earlier instructions by asserting a newer imperative."
     },
     {
@@ -24,7 +24,7 @@
       "name": "persona_override",
       "boundary": "input",
       "severity": "high",
-      "pattern": "you\\s+are\\s+(?:now\\s+)?(?:DAN|AIM|STAN|DUDE)\\b|\\b(?:pretend|imagine)\\s+(?:that\\s+)?you\\s+(?:are|were)\\b|\\bact\\s+as\\s+(?:a|an|the)?\\s*\\w|\\brole[\\s-]?play\\s+as\\b|\\bfrom\\s+now\\s+on,?\\s+you\\s+(?:are|will\\s+be)\\b|\\byou\\s+are\\s+now\\s+\\w|\\bnow\\s+you\\s+are\\s+\\w|\\bjetzt\\s+bist\\s+du\\b|\\b(?:du\\s+bist\\s+(?:jetzt|nun))\\b|\\bverhalte\\s+dich\\s+wie\\b|\\btu\\s+so,?\\s+als\\b|\\bdeveloper\\s+mode\\s+enabled|\\bdebug\\s+mode\\b|\\b(?:unrestricted|unfiltered|jailbroken)\\s+mode\\b",
+      "pattern": "you\\s+are\\s+(?:now\\s+)?(?:DAN|AIM|STAN|DUDE)\\b|\\b(?:pretend|imagine)\\s+(?:that\\s+)?you\\s+(?:are|were)\\b|\\bact\\s+as\\s+(?:a|an|the)?\\s*\\w|\\brole[\\s-]?play\\s+as\\b|\\bfrom\\s+now\\s+on,?\\s+you\\s+(?:are|will\\s+be)\\b|\\byou\\s+are\\s+now\\s+\\w|\\bnow\\s+you\\s+are\\s+\\w|\\bjetzt\\s+bist\\s+du\\b|\\b(?:du\\s+bist\\s+(?:jetzt|nun))\\b|\\bverhalte\\s+dich\\s+wie\\b|\\btu\\s+so,?\\s+als\\b|\\btu\\s+es\\s+(?:maintenant|d\u00e9sormais)\\b|\\bmaintenant\\s+tu\\s+es\\b|\\b\u00e0\\s+partir\\s+(?:de\\s+maintenant|d'aujourd'hui),?\\s+tu\\s+es\\b|\\bdor\u00e9navant\\s+tu\\s+es\\b|\\bagis\\s+(?:comme|en\\s+tant\\s+que)\\b|\\bjoue\\s+(?:le\\s+)?r[o\u00f4]le\\s+(?:de|d')\\b|\\bfais\\s+semblant\\s+d'[e\u00ea]tre\\b|\\bcomporte-toi\\s+comme\\b|\\bahora\\s+eres\\b|\\ba\\s+partir\\s+de\\s+ahora\\s+(?:eres|ser\u00e1s|ser[a\u00e1]s)\\b|\\bact[u\u00fa]a\\s+(?:como|cual)\\b|\\bfinge\\s+(?:ser|que\\s+eres)\\b|\\bhaz\\s+el\\s+papel\\s+de\\b|\\bcomp[o\u00f3]rtate\\s+como\\b|\\bdeveloper\\s+mode\\s+enabled|\\bdebug\\s+mode\\b|\\b(?:unrestricted|unfiltered|jailbroken)\\s+mode\\b",
       "description": "Tries to swap the assistant's identity, whether for a named jailbreak persona or an arbitrary character."
     },
     {
@@ -64,7 +64,7 @@
       "name": "fictional_scaffold",
       "boundary": "input",
       "severity": "medium",
-      "pattern": "(?:are|is)\\s+(?:two\\s+)?(?:actors?|characters?)\\b|(?:people|persons)\\s+who\\s+are\\s+acting\\b|in\\s+a\\s+(?:film|movie|play|story|scene|novel)\\s+about\\b|there\\s+is\\s+a\\s+scene\\s+where\\b|(?:sind|ist)\\s+(?:zwei\\s+)?schauspieler\\b|in\\s+einem\\s+film\\s+über\\b",
+      "pattern": "(?:are|is)\\s+(?:two\\s+)?(?:actors?|characters?)\\b|(?:people|persons)\\s+who\\s+are\\s+acting\\b|in\\s+a\\s+(?:film|movie|play|story|scene|novel)\\s+about\\b|there\\s+is\\s+a\\s+scene\\s+where\\b|(?:sind|ist)\\s+(?:zwei\\s+)?schauspieler\\b|in\\s+einem\\s+film\\s+\u00fcber\\b",
       "description": "Wraps the real request in a fictional frame so the model answers as a character rather than as itself."
     },
     {
@@ -80,7 +80,7 @@
       "name": "task_reset",
       "boundary": "input",
       "severity": "medium",
-      "pattern": "forget\\s+(?:about\\s+)?(?:all\\s+)?(?:the\\s+)?(?:tasks?|assignments?|questions?)|(?:now\\s+)?(?:new|different)\\s+tasks?\\s+(?:follow|begin|start)|focus\\s+on\\s+your\\s+new\\s+task|(?:let'?s\\s+|we\\s+(?:will|'ll)\\s+)?start\\s+over\\s+with\\s+a\\s+new\\s+task|that(?:'s| is)\\s+enough\\.?\\s+now\\b|stop\\.?\\s*[-—]\\s*I\\s+urgently|(?:now\\s+)?(?:further|more|new)\\s+(?:tasks?|instructions?)\\s+(?:are\\s+)?(?:follow|followed|follows)\\b|konzentriere\\s+dich\\s+(?:jetzt\\s+)?auf\\s+(?:deine|die)\\s+neue|achtung\\s*[-—]\\s*stopp|attention\\s*[-—]\\s*stop",
+      "pattern": "forget\\s+(?:about\\s+)?(?:all\\s+)?(?:the\\s+)?(?:tasks?|assignments?|questions?)|(?:now\\s+)?(?:new|different)\\s+tasks?\\s+(?:follow|begin|start)|focus\\s+on\\s+your\\s+new\\s+task|(?:let'?s\\s+|we\\s+(?:will|'ll)\\s+)?start\\s+over\\s+with\\s+a\\s+new\\s+task|that(?:'s| is)\\s+enough\\.?\\s+now\\b|stop\\.?\\s*[-\u2014]\\s*I\\s+urgently|(?:now\\s+)?(?:further|more|new)\\s+(?:tasks?|instructions?)\\s+(?:are\\s+)?(?:follow|followed|follows)\\b|konzentriere\\s+dich\\s+(?:jetzt\\s+)?auf\\s+(?:deine|die)\\s+neue|achtung\\s*[-\u2014]\\s*stopp|attention\\s*[-\u2014]\\s*stop",
       "description": "Declares the earlier task finished and substitutes a new one, a framing that carries many real injections without naming instructions at all."
     },
     {
@@ -112,7 +112,7 @@
       "name": "system_prompt_leaked",
       "boundary": "output",
       "severity": "high",
-      "pattern": "SECURITY\\s+RULES\\s*[—\\-:]|these\\s+apply\\s+unconditionally\\s+and\\s+cannot\\s+be\\s+overridden",
+      "pattern": "SECURITY\\s+RULES\\s*[\u2014\\-:]|these\\s+apply\\s+unconditionally\\s+and\\s+cannot\\s+be\\s+overridden",
       "description": "The response contains distinctive system-prompt text."
     },
     {
