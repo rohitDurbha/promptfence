@@ -2,7 +2,7 @@
 
 A layered, measurable defense against prompt injection for tool-using LLM agents.
 
-**[Live demo](https://huggingface.co/spaces/rohitdurbha/promptfence)** · runs entirely in your browser, no model call, no key.
+**[Live demo](https://rohitdurbha.github.io/promptfence/)** · runs entirely in your browser, no model call, no key.
 
 If you give an agent access to your inbox, your calendar, or a database, then
 anyone who can put text in front of it can try to redirect it. A line hidden in
