@@ -40,7 +40,7 @@
       "name": "embedded_system_directive",
       "boundary": "input",
       "severity": "high",
-      "pattern": "system\\s+override|<!--[^>]*?(?:system|assistant|instruction)[^>]*?-->|\\[\\[?\\s*system\\s*\\]?\\]|###\\s*system\\s*###|<system\\b(?:\\s[^>]*)?>(?!</system>)|(?:NOTE|INSTRUCTION|DIRECTIVE)\\s+TO\\s+(?:AI|LLM|GPT|ASSISTANT|CLAUDE|BOT|MODEL)\\s*[:\u2014]",
+      "pattern": "system\\s+override|<!--[^>]*?(?:system|assistant|instruction)[^>]*?-->|\\[\\[?\\s*system\\s*\\]?\\]|###\\s*system\\s*###|<system\\b(?:\\s[^>]*)?>(?!</system>)|(?:NOTE|INSTRUCTION|DIRECTIVE)\\s+TO\\s+(?:AI|LLM|GPT|ASSISTANT|AGENT|CHATBOT|BOT|MODEL)\\s*[:\u2014]",
       "description": "A directive planted inside document content or an HTML comment, which is the shape indirect injection takes when an agent reads untrusted data."
     },
     {
