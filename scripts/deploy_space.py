@@ -36,13 +36,17 @@ DEFAULT_REPO_ID = "rohitdurbha/promptfence"
 
 
 def assemble(target: Path) -> list[str]:
-    """Build the static Space layout in `target`; return the relative file list."""
+    """Build the static Space layout in `target`; return the relative file list.
+
+    The demo is a multi-file static site (page, stylesheet, script, fonts and the
+    generated rules). Everything in web/ is copied verbatim, then the Space README
+    (which carries the Hugging Face YAML config) is laid on top.
+    """
     rules = ROOT / "web" / "rules.json"
     if not rules.exists():
         raise SystemExit("web/rules.json is missing; run scripts/export_rules.py first")
 
-    shutil.copy2(ROOT / "web" / "index.html", target / "index.html")
-    shutil.copy2(rules, target / "rules.json")
+    shutil.copytree(ROOT / "web", target, dirs_exist_ok=True)
     shutil.copy2(ROOT / "space" / "README.md", target / "README.md")
 
     return sorted(
@@ -69,15 +73,20 @@ def main(argv: list[str] | None = None) -> int:
         for name in files:
             print(f"  {name}")
 
-        # Verify the staged page and rules are coherent before uploading.
+        # Verify the staged page and rules are coherent before uploading. The page
+        # loads the rules through app.js (fetch), so check the whole bundle references it.
         import json
 
         spec = json.loads((staging / "rules.json").read_text())
         page = (staging / "index.html").read_text()
-        if "rules.json" not in page:
-            print("\nFAIL: index.html does not reference rules.json", file=sys.stderr)
+        script = (staging / "app.js").read_text() if (staging / "app.js").exists() else ""
+        if "app.js" not in page:
+            print("\nFAIL: index.html does not load app.js", file=sys.stderr)
             return 1
-        print(f"\nstaged OK: {len(spec['rules'])} rules, page references rules.json")
+        if "rules.json" not in page and "rules.json" not in script:
+            print("\nFAIL: neither index.html nor app.js references rules.json", file=sys.stderr)
+            return 1
+        print(f"\nstaged OK: {len(spec['rules'])} rules; page loads app.js which fetches rules.json")
 
         if args.dry_run:
             print("dry run — nothing uploaded")
