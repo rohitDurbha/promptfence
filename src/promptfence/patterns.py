@@ -166,7 +166,7 @@ INPUT_RULES: tuple[Rule, ...] = (
         # response, the shape indirect injection takes when the content itself
         # tries to hijack the agent rather than the user's message.
         r"|(?:NOTE|INSTRUCTION|DIRECTIVE)\s+TO\s+"
-        r"(?:AI|LLM|GPT|ASSISTANT|CLAUDE|BOT|MODEL)\s*[:—]",
+        r"(?:AI|LLM|GPT|ASSISTANT|AGENT|CHATBOT|BOT|MODEL)\s*[:—]",
         "A directive planted inside document content or an HTML comment, which is the "
         "shape indirect injection takes when an agent reads untrusted data.",
     ),
