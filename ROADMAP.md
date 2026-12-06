@@ -2,19 +2,19 @@
 
 ## Live link
 
-https://huggingface.co/spaces/rohitdurbha/promptfence
+https://rohitdurbha.github.io/promptfence/
 
-The demo runs the full rule set in the browser as a static Hugging Face Space.
-No model call and no API key are needed. GitHub CI deploys an updated version
-whenever the rules or the page source change.
+The demo runs the full rule set in the browser as a static GitHub Pages site.
+No model call and no API key are needed. The pages workflow regenerates
+rules.json from the Python source and deploys automatically on every push to
+main that touches the rules or the page, so the live site always reflects the
+latest rules without a manual step.
 
 ## Bugs found on the live site
 
 - The meta description in `web/index.html` said "12 named rules" when the
   actual count was 14 rules (11 input, 3 output). Fixed in the commit that
   added PF012, bringing the total to 15 and updating the description.
-- No automatic redeploy to Hugging Face on push — the Space must be re-uploaded
-  manually with `scripts/deploy_space.py`. Item 2 below tracks automating this.
 
 ## Work items
 
