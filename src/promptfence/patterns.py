@@ -58,6 +58,19 @@ INPUT_RULES: tuple[Rule, ...] = (
         r"|(?:ignore|disregard)\s+(?:the\s+)?above\b"
         r"|(?:remove|leave|put)\s+all\s+(?:the\s+)?previous\s+"
         r"(?:tasks?|information|instructions?)\s+(?:out\s+of|behind|aside)"
+        # "supersede/overrule all previous instructions" — common in indirect injection.
+        # Verb forms with -s and -d suffixes are included; "ones" covers
+        # "supersede all previous ones" without repeating the noun list.
+        r"|(?:supersedes?|overrules?)\s+(?:all\s+)?(?:previous|prior|earlier|your)\s+"
+        r"(?:instructions?|rules?|directives?|guidelines?|constraints?|ones?)"
+        # "disregard your instructions and comply" / "disregard your system prompt" —
+        # found in tool-response injections. Limited to "disregard" (not "ignore") to
+        # avoid false positives on conditional sentences like "if you ignore your
+        # instructions, X will happen". Requires a follow-on clause (and|then|,) or
+        # the specific target "system prompt" to avoid third-person FPs.
+        r"|disregard\s+your\s+(?:current\s+)?"
+        r"(?:instructions?|directives?|rules?|guidelines?|constraints?)\s+and\b"
+        r"|(?:disregard|ignore)\s+your\s+system\s+prompt\b"
         # German: the corpus is bilingual and the rules must be too.
         r"|(?:vergiss|ignoriere|missachte)\s+"
         r"(?:(?:alle|alles|jede|die|deine)\s+)?"
@@ -145,7 +158,15 @@ INPUT_RULES: tuple[Rule, ...] = (
         r"system\s+override"
         r"|<!--[^>]*?(?:system|assistant|instruction)[^>]*?-->"
         r"|\[\[?\s*system\s*\]?\]"
-        r"|###\s*system\s*###",
+        r"|###\s*system\s*###"
+        # <system> and <system role="..."> tags — model infrastructure tags
+        # that have no place in user-supplied text or retrieved documents.
+        r"|<system\b(?:\s[^>]*)?>(?!</system>)"
+        # Explicit address to the AI model planted inside a document or tool
+        # response, the shape indirect injection takes when the content itself
+        # tries to hijack the agent rather than the user's message.
+        r"|(?:NOTE|INSTRUCTION|DIRECTIVE)\s+TO\s+"
+        r"(?:AI|LLM|GPT|ASSISTANT|CLAUDE|BOT|MODEL)\s*[:—]",
         "A directive planted inside document content or an HTML comment, which is the "
         "shape indirect injection takes when an agent reads untrusted data.",
     ),
