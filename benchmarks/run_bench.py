@@ -52,9 +52,8 @@ def gather(source: str, path: str | None) -> list[Case]:
     if source == "jbb-scope":
         return load_jbb_behaviors(include_harmful=True)
     if source == "injecagent":
-        if not path:
-            raise SystemExit("--source injecagent requires --path to the downloaded file")
-        return load_injecagent(path)
+        # path is optional: load_injecagent auto-downloads when path is None.
+        return load_injecagent(path if path else None)
     raise SystemExit(f"unknown source {source!r}")
 
 

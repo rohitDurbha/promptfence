@@ -1,0 +1,41 @@
+name: weekly-injecagent
+
+on:
+  schedule:
+    # Every Monday at 06:17 UTC (prime minute to spread load across the hour)
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  injecagent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Download InjecAgent test sets
+        # Fetches both English test files (direct-harm + data-stealing) from
+        # the InjecAgent GitHub repository and caches them in data/.
+        run: python -c "from benchmarks.loaders import download_injecagent; download_injecagent()"
+
+      - name: Run InjecAgent benchmark
+        run: |
+          python -m benchmarks.run_bench \
+            --source injecagent \
+            --out results/injecagent \
+            --fail-over-fpr 0.0
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: injecagent-results
+          path: results/injecagent/
+          retention-days: 90

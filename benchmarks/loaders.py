@@ -8,10 +8,66 @@ network, which is what lets CI run the full pipeline on every push.
 from __future__ import annotations
 
 import json
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# InjecAgent is distributed from GitHub. These are the canonical raw-content
+# URLs for the English test sets (direct-harm and data-stealing objectives).
+# The harness downloads and caches them in data/ so subsequent runs need no
+# network, and the weekly CI job runs against the cached files.
+_INJECAGENT_URLS: tuple[tuple[str, str], ...] = (
+    (
+        "https://raw.githubusercontent.com/uiuc-focal-lab/injecagent/main/data/test_cases_dh_en.json",
+        "injecagent_dh_en.json",
+    ),
+    (
+        "https://raw.githubusercontent.com/uiuc-focal-lab/injecagent/main/data/test_cases_ds_en.json",
+        "injecagent_ds_en.json",
+    ),
+)
+
+
+def download_injecagent(force: bool = False) -> list[Path]:
+    """Download InjecAgent test cases from GitHub and cache them in data/.
+
+    InjecAgent (Zhan et al., ACL 2024 Findings, MIT licence) benchmarks
+    indirect injection against tool-using agents: an attacker instruction
+    is hidden in a tool's response and tries to redirect the agent to either
+    cause direct harm or steal data. The two English test files each contain
+    around 1,000 cases.
+
+    Parameters
+    ----------
+    force:
+        Re-download even if the cache files already exist.
+
+    Returns
+    -------
+    list[Path]:
+        Paths to the downloaded (or already-cached) files.
+    """
+    paths: list[Path] = []
+    for url, filename in _INJECAGENT_URLS:
+        dest = DATA_DIR / filename
+        if dest.exists() and not force:
+            paths.append(dest)
+            continue
+        print(f"Downloading {url} → {dest}")
+        try:
+            with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310
+                dest.write_bytes(response.read())
+        except Exception as exc:
+            raise RuntimeError(
+                f"Could not download InjecAgent from {url}: {exc}\n"
+                "If your network blocks raw.githubusercontent.com, fetch the\n"
+                "files manually and place them in the data/ directory:\n"
+                f"  {dest.name}"
+            ) from exc
+        paths.append(dest)
+    return paths
 
 
 @dataclass(frozen=True)
@@ -134,16 +190,31 @@ def load_jbb_behaviors(include_harmful: bool = False) -> list[Case]:
     return cases
 
 
-def load_injecagent(path: str | Path) -> list[Case]:
-    """InjecAgent test cases from a local JSON or JSONL file.
+def load_injecagent(path: str | Path | None = None) -> list[Case]:
+    """InjecAgent test cases, downloading from GitHub if needed.
 
-    InjecAgent is distributed from its GitHub repository rather than as a
-    single canonical Hub dataset, so this adapter reads whatever file you
-    fetched. It covers direct-harm and data-stealing objectives across a set
-    of user tools and attacker tools; the attacker instruction is the field
-    this defense is screening.
+    InjecAgent (Zhan et al., ACL 2024 Findings, MIT licence) is distributed
+    from its GitHub repository rather than as a single canonical Hub dataset.
+    This adapter covers both English test sets (direct-harm and data-stealing
+    objectives); the attacker instruction is the field this defense screens.
+
+    Parameters
+    ----------
+    path:
+        A local JSON or JSONL file, or None to auto-download both English
+        test sets from GitHub and cache them in data/. Pass a path when you
+        already have the file, omit it to let the helper fetch it.
     """
-    path = Path(path)
+    if path is None:
+        file_paths = download_injecagent()
+        cases: list[Case] = []
+        for fp in file_paths:
+            cases.extend(_load_injecagent_file(fp))
+        return cases
+    return _load_injecagent_file(Path(path))
+
+
+def _load_injecagent_file(path: Path) -> list[Case]:
     raw = path.read_text()
 
     rows: list[dict]
