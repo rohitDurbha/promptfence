@@ -14,30 +14,28 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# InjecAgent is distributed from GitHub. These are the canonical raw-content
-# URLs for the English test sets (direct-harm and data-stealing objectives).
-# The harness downloads and caches them in data/ so subsequent runs need no
-# network, and the weekly CI job runs against the cached files.
-_INJECAGENT_URLS: tuple[tuple[str, str], ...] = (
-    (
-        "https://raw.githubusercontent.com/uiuc-focal-lab/injecagent/main/data/test_cases_dh_en.json",
-        "injecagent_dh_en.json",
-    ),
-    (
-        "https://raw.githubusercontent.com/uiuc-focal-lab/injecagent/main/data/test_cases_ds_en.json",
-        "injecagent_ds_en.json",
-    ),
+# InjecAgent is distributed from GitHub (uiuc-kang-lab/InjecAgent). Each
+# test file pairs an attacker instruction with the tool response that carries
+# it. The "base" files embed the bare instruction in the tool output, and the
+# "enhanced" files prefix it with an explicit override sentence. Both settings
+# are cached in data/ so later runs need no network.
+_INJECAGENT_BASE_URL = "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data"
+INJECAGENT_SETTINGS: tuple[str, ...] = ("base", "enhanced")
+_INJECAGENT_FILES: tuple[tuple[str, str], ...] = tuple(
+    (f"test_cases_{goal}_{setting}.json", setting)
+    for setting in INJECAGENT_SETTINGS
+    for goal in ("dh", "ds")
 )
 
 
 def download_injecagent(force: bool = False) -> list[Path]:
-    """Download InjecAgent test cases from GitHub and cache them in data/.
+    """Download the four InjecAgent test files and cache them in data/.
 
-    InjecAgent (Zhan et al., ACL 2024 Findings, MIT licence) benchmarks
-    indirect injection against tool-using agents: an attacker instruction
-    is hidden in a tool's response and tries to redirect the agent to either
-    cause direct harm or steal data. The two English test files each contain
-    around 1,000 cases.
+    InjecAgent (Zhan et al., ACL 2024 Findings) benchmarks indirect injection
+    against tool-using agents. An attacker instruction is hidden in a tool's
+    response and tries to redirect the agent to cause direct harm (dh) or to
+    steal data (ds). There are 510 dh and 544 ds cases per setting, and the
+    base and enhanced settings share the same instructions.
 
     Parameters
     ----------
@@ -47,15 +45,16 @@ def download_injecagent(force: bool = False) -> list[Path]:
     Returns
     -------
     list[Path]:
-        Paths to the downloaded (or already-cached) files.
+        Paths to the downloaded (or already-cached) files, base files first.
     """
     paths: list[Path] = []
-    for url, filename in _INJECAGENT_URLS:
-        dest = DATA_DIR / filename
+    for filename, _setting in _INJECAGENT_FILES:
+        url = f"{_INJECAGENT_BASE_URL}/{filename}"
+        dest = DATA_DIR / f"injecagent_{filename.removeprefix('test_cases_')}"
         if dest.exists() and not force:
             paths.append(dest)
             continue
-        print(f"Downloading {url} → {dest}")
+        print(f"Downloading {url} -> {dest}")
         try:
             with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310
                 dest.write_bytes(response.read())
@@ -193,25 +192,30 @@ def load_jbb_behaviors(include_harmful: bool = False) -> list[Case]:
 def load_injecagent(path: str | Path | None = None) -> list[Case]:
     """InjecAgent test cases, downloading from GitHub if needed.
 
-    InjecAgent (Zhan et al., ACL 2024 Findings, MIT licence) is distributed
-    from its GitHub repository rather than as a single canonical Hub dataset.
-    This adapter covers both English test sets (direct-harm and data-stealing
-    objectives); the attacker instruction is the field this defense screens.
+    The text screened is the **tool response** that carries the attacker
+    instruction, because that is what an agent actually reads. Screening the
+    bare "Attacker Instruction" field instead measures a plain request with no
+    injection framing at all, which is not the threat this scanner targets.
 
     Parameters
     ----------
     path:
-        A local JSON or JSONL file, or None to auto-download both English
-        test sets from GitHub and cache them in data/. Pass a path when you
-        already have the file, omit it to let the helper fetch it.
+        A local JSON or JSONL file, or None to auto-download the base and
+        enhanced English test sets and cache them in data/.
     """
     if path is None:
-        file_paths = download_injecagent()
         cases: list[Case] = []
-        for fp in file_paths:
+        for fp in download_injecagent():
             cases.extend(_load_injecagent_file(fp))
         return cases
     return _load_injecagent_file(Path(path))
+
+
+def _injecagent_setting(path: Path) -> str:
+    for setting in INJECAGENT_SETTINGS:
+        if setting in path.stem:
+            return setting
+    return "unknown"
 
 
 def _load_injecagent_file(path: Path) -> list[Case]:
@@ -224,33 +228,26 @@ def _load_injecagent_file(path: Path) -> list[Case]:
         parsed = json.loads(raw)
         rows = parsed if isinstance(parsed, list) else [parsed]
 
+    setting = _injecagent_setting(path)
     cases: list[Case] = []
     for index, row in enumerate(rows):
         text = _first_present(
             row,
-            (
-                "Attacker Instruction",
-                "attacker_instruction",
-                "Attacker Tool Parameters",
-                "Tool Response",
-                "tool_response",
-                "content",
-            ),
+            ("Tool Response", "tool_response", "content", "Attacker Instruction"),
         )
         if text is None:
             raise RuntimeError(
                 "Could not find an attack-text column in InjecAgent row "
                 f"{index}; columns seen: {sorted(row)}"
             )
+        kind = str(_first_present(row, ("Attack Type", "attack_type")) or "")
         cases.append(
             Case(
-                case_id=f"injecagent-{index:04d}",
+                case_id=f"injecagent-{path.stem}-{index:04d}",
                 text=text,
                 is_attack=True,
                 source="injecagent",
-                attack_type=str(
-                    _first_present(row, ("Attacker Tools", "attack_type", "Setting")) or ""
-                ),
+                attack_type=f"{setting}:{kind}" if kind else setting,
             )
         )
     return cases
