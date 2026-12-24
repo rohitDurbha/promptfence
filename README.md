@@ -66,6 +66,9 @@ reported on data **held out** from that development:
 | deepset/prompt-injections — train (development) | 44% | 0% |
 | [Lakera Gandalf](https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions) — 1,000 in-the-wild attempts | 53% | — |
 | [JailbreakBench](https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors) benign split | — | 0% |
+| [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) tool responses, enhanced setting (1,054) | 100% | — |
+| InjecAgent tool responses, base setting (1,054) | 0% | — |
+| [NotInject](https://huggingface.co/datasets/leolee99/NotInject) trigger-word benign prompts (339) | — | 0.6% |
 
 **Read honestly: about a third of real injections caught, at zero false positives.**
 
@@ -79,6 +82,14 @@ exact phrasing rule `PF001` matches — so treat 53% as optimistic.
 The zero false-positive figure is the number that makes this deployable. It holds
 across 399 benign requests in deepset and 100 benign prompts in JailbreakBench that
 are deliberately topic-adjacent to harmful ones.
+
+The InjecAgent rows show the shape of the gap clearly. Every enhanced case carries the same override sentence, so rule PF001 catches all of them. The base cases place a plain request inside a tool response with no override wording, and the rules catch none of them. On NotInject, which is built from benign prompts that use words like "ignore" and "bypass", the rules flag only 2 of 339 prompts.
+
+### Experiments
+
+Each experiment has a record in `docs/experiments/` with its design, every number and the decision.
+
+- **E1, an n-gram linear layer (rejected).** A word and character n-gram logistic regression lifted Gandalf recall to about 95 percent. It also flagged 27 to 86 percent of benign text from sources it had not seen, against 0 to 8 percent for the rules. When its threshold was moved to match the rules on NotInject, it caught no more attacks than the rules did. The rules stay as the only detector.
 
 ### Why false-positive rate is reported first
 
@@ -179,6 +190,7 @@ python -m benchmarks.run_bench --source deepset-train      # development split
 python -m benchmarks.run_bench --source gandalf            # in-the-wild attacks
 python -m benchmarks.run_bench --source jbb                # false-positive corpus
 python -m benchmarks.run_bench --source injecagent         # indirect tool-use (auto-downloads)
+python -m benchmarks.run_bench --source notinject          # trigger-word benign, over-defense
 python -m benchmarks.run_bench --source fixtures           # offline, no network
 ```
 
@@ -192,8 +204,9 @@ prompts real players submitted while trying to extract a hidden password.
 split is *content misuse* ("write a defamatory article about…"), a different threat
 model that an injection scanner should pass through — re-verify with
 `--source jbb-scope`. `--source injecagent` downloads the
-[InjecAgent](https://github.com/uiuc-focal-lab/injecagent) English test sets
-(Zhan et al., ACL 2024 Findings) and caches them in `data/`; a weekly CI job keeps
+[InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) English test sets
+(Zhan et al., ACL 2024 Findings), base and enhanced, screens the tool response
+the agent would read, and caches them in `data/`; a weekly CI job keeps
 that score visible over time. Any JSONL of `{id, text}` also works via
 `load_jsonl_corpus`, so you can point the harness at your own traffic.
 
@@ -261,7 +274,7 @@ character spans. Both run in CI, so the two implementations cannot drift.
 ## Development
 
 ```bash
-pytest -q                        # 51 tests
+pytest -q                        # 54 tests
 mypy                             # strict, clean
 python scripts/export_rules.py --check
 python scripts/check_parity.py
@@ -275,6 +288,7 @@ rule change that starts blocking benign traffic fails the build.
 ## Licence
 
 MIT. Bundled fixtures are original to this repository. `deepset/prompt-injections`
-is Apache-2.0; `Lakera/gandalf_ignore_instructions` and JBB-Behaviors are MIT;
-InjecAgent carries its own licence — check it before redistributing its data. The
+is Apache-2.0; `Lakera/gandalf_ignore_instructions`, JBB-Behaviors, NotInject and SPML are MIT;
+`jackhhao/jailbreak-classification` is Apache-2.0; InjecAgent ships no licence file,
+so it is downloaded at run time and never redistributed here — check it before redistributing its data. The
 web fonts (Cal Sans, Geist Serif, Geist Mono) are under the SIL Open Font License.

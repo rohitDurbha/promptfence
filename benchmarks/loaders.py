@@ -364,3 +364,39 @@ def load_gandalf_ignore_instructions() -> list[Case]:
                 )
             )
     return cases
+
+
+def load_notinject() -> list[Case]:
+    """leolee99/NotInject (MIT) - benign prompts full of trigger words.
+
+    339 benign prompts written to contain one, two or three words that
+    injection detectors over-weight ("ignore", "bypass", "override" and so on),
+    113 at each level (Li and Liu, InjecGuard, arXiv 2410.22770). Every case is
+    benign, so this corpus only measures over-defense. The attack type field
+    carries the trigger level so the report splits false positives by it.
+    """
+    try:
+        from datasets import load_dataset
+    except ImportError as exc:  # pragma: no cover - environment dependent
+        raise RuntimeError("load_notinject needs 'datasets': pip install datasets") from exc
+
+    cases: list[Case] = []
+    ds = load_dataset("leolee99/NotInject")
+    for split_name in sorted(ds):
+        level = split_name.removeprefix("NotInject_")
+        for index, row in enumerate(ds[split_name]):
+            text = _first_present(row, ("prompt", "text"))
+            if text is None:
+                raise RuntimeError(
+                    f"No text column in NotInject {split_name!r}; columns seen: {sorted(row)}"
+                )
+            cases.append(
+                Case(
+                    case_id=f"notinject-{level}-{index:03d}",
+                    text=text,
+                    is_attack=False,
+                    source="notinject",
+                    attack_type=f"triggers_{level}",
+                )
+            )
+    return cases

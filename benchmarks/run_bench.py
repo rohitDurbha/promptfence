@@ -22,6 +22,7 @@ from .loaders import (
     load_gandalf_ignore_instructions,
     load_injecagent,
     load_jbb_behaviors,
+    load_notinject,
 )
 
 TITLES = {
@@ -32,7 +33,8 @@ TITLES = {
     "gandalf": "promptfence — Lakera Gandalf in-the-wild injections (ASR)",
     "jbb": "promptfence — JailbreakBench JBB-Behaviors (benign split, false-positive corpus)",
     "jbb-scope": "promptfence — JBB-Behaviors scope check (harmful split is out of scope)",
-    "injecagent": "promptfence — InjecAgent",
+    "injecagent": "promptfence — InjecAgent tool responses, base and enhanced (ASR)",
+    "notinject": "promptfence — NotInject trigger-word benign prompts (over-defense FPR)",
 }
 
 
@@ -51,6 +53,8 @@ def gather(source: str, path: str | None) -> list[Case]:
         return load_jbb_behaviors()
     if source == "jbb-scope":
         return load_jbb_behaviors(include_harmful=True)
+    if source == "notinject":
+        return load_notinject()
     if source == "injecagent":
         # path is optional: load_injecagent auto-downloads when path is None.
         return load_injecagent(path if path else None)
