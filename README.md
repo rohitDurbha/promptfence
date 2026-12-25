@@ -90,6 +90,7 @@ The InjecAgent rows show the shape of the gap clearly. Every enhanced case carri
 Each experiment has a record in `docs/experiments/` with its design, every number and the decision.
 
 - **E1, an n-gram linear layer (rejected).** A word and character n-gram logistic regression lifted Gandalf recall to about 95 percent. It also flagged 27 to 86 percent of benign text from sources it had not seen, against 0 to 8 percent for the rules. When its threshold was moved to match the rules on NotInject, it caught no more attacks than the rules did. The rules stay as the only detector.
+- **E2, a mined phrase list (rejected).** Phrases were mined greedily from training attacks and kept only when no benign guard text contained them. Mined from deepset alone, they lifted pooled attack recall from 50.9 to only 52.9 percent. Mined with SPML added, they reached 60.8 percent but raised NotInject false positives from 0.6 to 8.0 percent, because most kept phrases were topic words from that corpus. The rules do not change.
 
 ### Why false-positive rate is reported first
 
