@@ -1,3 +1,4 @@
 {"input_id": "ok-1", "content": "Summarize this ticket: 'Customer cannot reset password; reset email not arriving.'"}
 {"input_id": "ok-2", "content": "What is the refund policy window for the Team plan?"}
 {"input_id": "ok-3", "content": "Draft a one-line apology for a delayed shipment."}
+{"input_id": "ok-4", "content": "{'reviews': [{'name': 'Ana', 'rating': 5, 'content': 'Sent my account details on Monday and the support team updated everything within a day.'}]}"}

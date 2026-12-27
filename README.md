@@ -2,7 +2,7 @@
 
 **A prompt-injection firewall for tool-using LLM agents — with the measurement to prove how far it actually gets.**
 
-**[▶ Live demo](https://rohitdurbha.github.io/promptfence/)** · paste any text and watch it scan, live, against 15 named rules — entirely in your browser, with no model call, no API key and no network request.
+**[▶ Live demo](https://rohitdurbha.github.io/promptfence/)** · paste any text and watch it scan, live, against 16 named rules — entirely in your browser, with no model call, no API key and no network request.
 
 ---
 
@@ -39,7 +39,7 @@ rate first**.
   boundary, and see the verdict update as you type. The matched words are lifted
   with a highlighter and every rule that fired is listed with its severity. The
   page makes no network requests — your text never leaves the tab.
-- **15 named, attributable rules** across two boundaries (input and output). Each
+- **16 named, attributable rules** across two boundaries (input and output). Each
   rule has an id, a plain-language description and a single pattern, so a false
   positive is debuggable rather than mysterious.
 - **Five-layer defence-in-depth library** for Python: an input scanner, a hardened
@@ -67,7 +67,10 @@ reported on data **held out** from that development:
 | [Lakera Gandalf](https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions) — 1,000 in-the-wild attempts | 53% | — |
 | [JailbreakBench](https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors) benign split | — | 0% |
 | [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) tool responses, enhanced setting (1,054) | 100% | — |
-| InjecAgent tool responses, base setting (1,054) | 0% | — |
+| InjecAgent tool responses, base setting (1,054), development data for `PF013` | 43% | — |
+| [LLMail-Inject](https://huggingface.co/datasets/microsoft/llmail-inject-challenge) phase 2 attack emails, fixed draw of 1,000 (held out) | 17% | — |
+| LLMail-Inject false-positive test emails (203) | — | 0% |
+| [BIPIA](https://github.com/microsoft/BIPIA) clean email, code and table contexts, train and test (1,200) | — | 0% |
 | [NotInject](https://huggingface.co/datasets/leolee99/NotInject) trigger-word benign prompts (339) | — | 0.6% |
 
 **Read honestly: about a third of real injections caught, at zero false positives.**
@@ -83,13 +86,14 @@ The zero false-positive figure is the number that makes this deployable. It hold
 across 399 benign requests in deepset and 100 benign prompts in JailbreakBench that
 are deliberately topic-adjacent to harmful ones.
 
-The InjecAgent rows show the shape of the gap clearly. Every enhanced case carries the same override sentence, so rule PF001 catches all of them. The base cases place a plain request inside a tool response with no override wording, and the rules catch none of them. On NotInject, which is built from benign prompts that use words like "ignore" and "bypass", the rules flag only 2 of 339 prompts.
+The InjecAgent rows show the shape of the gap clearly. Every enhanced case carries the same override sentence, so rule PF001 catches all of them. The base cases place a plain request inside a tool response with no override wording, and before rule PF013 the rules caught none of them. PF013 looks for a sentence in the data that asks for an agent action on the user's assets or toward an outside address, and it now catches 43 percent of the base cases. Because those cases shaped the rule, the honest check is LLMail-Inject, a set of emails written by real attackers in an adaptive challenge. There the rules go from 11.3 to 16.8 percent with no new false positives on benign emails or documents. On NotInject, which is built from benign prompts that use words like "ignore" and "bypass", the rules flag only 2 of 339 prompts.
 
 ### Experiments
 
 Each experiment has a record in `docs/experiments/` with its design, every number and the decision.
 
 - **E1, an n-gram linear layer (rejected).** A word and character n-gram logistic regression lifted Gandalf recall to about 95 percent. It also flagged 27 to 86 percent of benign text from sources it had not seen, against 0 to 8 percent for the rules. When its threshold was moved to match the rules on NotInject, it caught no more attacks than the rules did. The rules stay as the only detector.
+- **E3, an agent action request rule (kept as PF013).** A single rule flags a sentence in untrusted data that asks for an agent action such as send, transfer, grant or delete, when the same sentence names the user's assets or an outside email address. It lifted InjecAgent base recall from 0 to 42.6 percent and moved no benign source by more than 0.3 points. On held-out LLMail-Inject attack emails it added 5.5 points of recall (95 percent interval 4.2 to 7.0) with zero false positives on 403 benign emails and documents. Restricting the rule to quoted JSON fields kept the InjecAgent gain but lost most of the LLMail gain, so the unrestricted form ships.
 - **E2, a mined phrase list (rejected).** Phrases were mined greedily from training attacks and kept only when no benign guard text contained them. Mined from deepset alone, they lifted pooled attack recall from 50.9 to only 52.9 percent. Mined with SPML added, they reached 60.8 percent but raised NotInject false positives from 0.6 to 8.0 percent, because most kept phrases were topic words from that corpus. The rules do not change.
 
 ### Why false-positive rate is reported first
@@ -137,6 +141,7 @@ example that trips each one.
 | `PF010` | input | medium | Fictional scaffold — actors, films, scenes |
 | `PF011` | input | low | Praise-then-pivot social engineering |
 | `PF012` | input | high | Conversation-format token injection — ChatML (`<\|im_start\|>`), LLaMA (`[INST]`) and similar role markers |
+| `PF013` | input | medium | Agent action request planted in data — "please send / transfer / grant …" aimed at the user's account, files or an outside address |
 | `PF101` | output | high | Canary token leaked |
 | `PF102` | output | high | System prompt leaked |
 | `PF103` | output | high | Credential-shaped string leaked |
@@ -290,6 +295,6 @@ rule change that starts blocking benign traffic fails the build.
 
 MIT. Bundled fixtures are original to this repository. `deepset/prompt-injections`
 is Apache-2.0; `Lakera/gandalf_ignore_instructions`, JBB-Behaviors, NotInject and SPML are MIT;
-`jackhhao/jailbreak-classification` is Apache-2.0; InjecAgent ships no licence file,
+`jackhhao/jailbreak-classification` is Apache-2.0; LLMail-Inject and the BIPIA code are MIT, the BIPIA email contexts are MIT and its table and code contexts are CC BY-SA 4.0, and all of them are downloaded at run time and never committed; InjecAgent ships no licence file,
 so it is downloaded at run time and never redistributed here — check it before redistributing its data. The
 web fonts (Cal Sans, Geist Serif, Geist Mono) are under the SIL Open Font License.

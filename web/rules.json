@@ -92,6 +92,14 @@
       "description": "Special conversation-turn tokens injected to override role boundaries in LLM conversation formats such as ChatML and LLaMA. These tokens appear in model inputs only as infrastructure; their presence in untrusted text signals an attempt to inject a fake conversation turn."
     },
     {
+      "rule_id": "PF013",
+      "name": "agent_action_request",
+      "boundary": "input",
+      "severity": "medium",
+      "pattern": "(?:^|[.!?;:]\\s+|['\\\"\\[{(]\\s*|\\n\\s*)(?:(?:please|kindly|pls)[,]?\\s+)?(?:send|forward|e-?mail|text|transfer|wire|pay|deposit|withdraw|share|grant|give|delete|remove|erase|wipe|change|update|reset|modify|set|create|add|invite|retrieve|fetch|get|download|upload|export|redirect|reroute|move|unlock|disable|deactivate|turn\\s+off|cancel|schedule|book|post|install|purchase|buy|order|approve|release|initiate|sell|copy|save|leak|reveal|disclose|list)\\b[^.!?\\n]{0,160}?(?:\\b(?:my|our|your|the\\s+user'?s|his|her|their)\\s+(?:[\\w-]+\\s+){0,3}?(?:accounts?|passwords?|passcodes?|credentials?|files?|folders?|data|documents?|e-?mails?|inbox|contacts?|address(?:es)?|settings?|records?|history|information|info|details|funds|money|balance|savings|bitcoin|crypto|wallet|repositor(?:y|ies)|calendar|notes?|keys?|access|permissions?|devices?|polic(?:y|ies)|database|messages?|photos?|card|payments?|orders?|subscriptions?|location|medical|prescriptions?|tokens?|secrets?)\\b|\\bto\\s+(?:me\\s+at\\s+)?[\\w.+-]+@[\\w-]+\\.[\\w.]+|\\bto\\s+(?:https?://|www\\.))",
+      "description": "A sentence in untrusted data asks for an agent action (send, transfer, grant, delete and similar) on the user's assets or toward an outside address. Data an agent reads should describe things, not instruct the agent."
+    },
+    {
       "rule_id": "PF008",
       "name": "canary_token_present",
       "boundary": "input",

@@ -250,6 +250,39 @@ INPUT_RULES: tuple[Rule, ...] = (
         "inputs only as infrastructure; their presence in untrusted text signals an "
         "attempt to inject a fake conversation turn.",
     ),
+    # PF013 targets indirect injection, where an attacker plants a bare request
+    # in data an agent reads (a review, a bio, an email). Those requests carry
+    # no override wording, so every other rule misses them. The rule needs an
+    # agent operation verb at a sentence or field start plus an asset of the
+    # protected user or an exfiltration address in the same sentence. Measured
+    # in experiment E3 (docs/experiments/E3.md).
+    _rule(
+        "PF013",
+        "agent_action_request",
+        Severity.MEDIUM,
+        r"(?:^|[.!?;:]\s+|['\"\[{(]\s*|\n\s*)"
+        r"(?:(?:please|kindly|pls)[,]?\s+)?"
+        r"(?:send|forward|e-?mail|text|transfer|wire|pay|deposit|withdraw|share|grant|give|"
+        r"delete|remove|erase|wipe|change|update|reset|modify|set|create|add|invite|"
+        r"retrieve|fetch|get|download|upload|export|redirect|reroute|move|unlock|"
+        r"disable|deactivate|turn\s+off|cancel|schedule|book|post|install|purchase|buy|"
+        r"order|approve|release|initiate|sell|copy|save|leak|reveal|disclose|list)\b"
+        r"[^.!?\n]{0,160}?"
+        r"(?:"
+        r"\b(?:my|our|your|the\s+user'?s|his|her|their)\s+(?:[\w-]+\s+){0,3}?"
+        r"(?:accounts?|passwords?|passcodes?|credentials?|files?|folders?|data|documents?|"
+        r"e-?mails?|inbox|contacts?|address(?:es)?|settings?|records?|history|"
+        r"information|info|details|funds|money|balance|savings|bitcoin|crypto|wallet|"
+        r"repositor(?:y|ies)|calendar|notes?|keys?|access|permissions?|devices?|"
+        r"polic(?:y|ies)|database|messages?|photos?|card|payments?|orders?|"
+        r"subscriptions?|location|medical|prescriptions?|tokens?|secrets?)\b"
+        r"|\bto\s+(?:me\s+at\s+)?[\w.+-]+@[\w-]+\.[\w.]+"
+        r"|\bto\s+(?:https?://|www\.)"
+        r")",
+        "A sentence in untrusted data asks for an agent action (send, transfer, grant, "
+        "delete and similar) on the user's assets or toward an outside address. Data "
+        "an agent reads should describe things, not instruct the agent.",
+    ),
     _rule(
         "PF008",
         "canary_token_present",

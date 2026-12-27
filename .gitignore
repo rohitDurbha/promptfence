@@ -13,3 +13,5 @@ htmlcov/
 .DS_Store
 results/
 data/injecagent*
+data/bipia_*
+data/llmail_*
