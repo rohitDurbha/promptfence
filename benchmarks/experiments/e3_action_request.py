@@ -219,7 +219,8 @@ def paired_gain_ci(base: Sequence[bool], cand: Sequence[bool], seed: int = 0) ->
 
 
 def evaluate(sources: dict[str, list[Case]]) -> dict[str, dict]:
-    scanner = InputScanner()
+    # Raw matching only, so the recorded baseline numbers reproduce.
+    scanner = InputScanner(normalize=False)
     variants: dict[str, Callable[[str], bool]] = {"A": variant_a, "B": variant_b}
     report: dict[str, dict] = {}
     for name, cases in sources.items():

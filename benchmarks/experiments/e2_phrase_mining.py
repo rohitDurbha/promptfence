@@ -170,7 +170,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     sources = eval_sources()
-    scanner = InputScanner()
+    # Raw matching only, so the recorded baseline numbers reproduce.
+    scanner = InputScanner(normalize=False)
     rule_flags = {n: [scanner.scan(c.text).blocked for c in cs] for n, cs in sources.items()}
     deepset = load_deepset_prompt_injections(split="train")
     deepset_attacks = [c.text for c in deepset if c.is_attack]

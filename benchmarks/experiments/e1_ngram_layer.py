@@ -146,7 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     sources = eval_sources()
-    scanner = InputScanner()
+    # Raw matching only, so the recorded baseline numbers reproduce.
+    scanner = InputScanner(normalize=False)
     rule_flags = {
         name: [scanner.scan(c.text).blocked for c in cases] for name, cases in sources.items()
     }

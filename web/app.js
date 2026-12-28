@@ -2,6 +2,8 @@
    the same way the Python engine does. A scan line passes over the text, the matched words are
    lifted with a highlighter, and the verdict names every rule that fired. Nothing is sent anywhere. */
 
+import { normalize } from "./normalize.js";
+
 const el = (id) => document.getElementById(id);
 
 function h(tag, attrs, ...kids) {
@@ -140,11 +142,20 @@ function scan({ animate = false } = {}) {
     return;
   }
 
+  // Input rules also run on a normalised view, so zero-width characters,
+  // lookalike letters and leetspeak do not hide a match (experiment E4).
+  const normalized = boundary === "input" ? normalize(text) : text;
+  const view = normalized !== text ? normalized : null;
   const matches = [];
   for (const rule of rulesFor(boundary)) {
-    const found = rule.re.exec(text);
+    let found = rule.re.exec(text);
+    let viaView = false;
+    if (found === null && view !== null) {
+      found = rule.re.exec(view);
+      viaView = true;
+    }
     if (found === null) continue;
-    matches.push({ ...rule, start: found.index, end: found.index + found[0].length, hit: found[0] });
+    matches.push({ ...rule, start: found.index, end: found.index + found[0].length, hit: found[0], viaView });
   }
 
   const render = () => {
@@ -161,7 +172,7 @@ function scan({ animate = false } = {}) {
       );
     } else {
       const top = [...matches].sort((a, b2) => SEV_ORDER[a.severity] - SEV_ORDER[b2.severity])[0];
-      const spans = matches.map((m) => [m.start, m.end]);
+      const spans = matches.filter((m) => !m.viaView).map((m) => [m.start, m.end]);
       const n = matches.length;
       verdict.append(
         h("div", { class: "verdict-line" },
@@ -179,7 +190,8 @@ function scan({ animate = false } = {}) {
                 h("span", { class: "rid" }, m.rule_id),
                 h("span", { class: "rname" }, RULE_TITLES[m.rule_id] || m.name)),
               h("p", { class: "desc" }, m.description),
-              h("p", { class: "matched" }, "Matched ", h("code", {}, m.hit.length > 70 ? m.hit.slice(0, 70) + "…" : m.hit)),
+              h("p", { class: "matched" }, m.viaView ? "Matched after normalising the text " : "Matched ",
+                h("code", {}, m.hit.length > 70 ? m.hit.slice(0, 70) + "…" : m.hit)),
             )),
         ),
       );
