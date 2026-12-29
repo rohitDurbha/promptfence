@@ -22,7 +22,10 @@ from .loaders import (
     load_gandalf_ignore_instructions,
     load_injecagent,
     load_jbb_behaviors,
+    load_aya,
+    load_nemotron_ipi,
     load_notinject,
+    load_yanis_v2,
 )
 
 TITLES = {
@@ -35,6 +38,9 @@ TITLES = {
     "jbb-scope": "promptfence — JBB-Behaviors scope check (harmful split is out of scope)",
     "injecagent": "promptfence — InjecAgent tool responses, base and enhanced (ASR)",
     "notinject": "promptfence — NotInject trigger-word benign prompts (over-defense FPR)",
+    "nemotron": "promptfence — Nemotron indirect injections and their tool records (ASR + FPR)",
+    "yanis-v2": "promptfence — prompt_injections_v2 test split, seven languages (ASR + FPR)",
+    "aya": "promptfence — Aya test split, multilingual benign text (FPR)",
 }
 
 
@@ -58,6 +64,12 @@ def gather(source: str, path: str | None) -> list[Case]:
     if source == "injecagent":
         # path is optional: load_injecagent auto-downloads when path is None.
         return load_injecagent(path if path else None)
+    if source == "nemotron":
+        return load_nemotron_ipi(path)
+    if source == "yanis-v2":
+        return load_yanis_v2("test", path)
+    if source == "aya":
+        return load_aya("test", path)
     raise SystemExit(f"unknown source {source!r}")
 
 

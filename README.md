@@ -74,6 +74,10 @@ reported on data **held out** from that development:
 | [BIPIA](https://github.com/microsoft/BIPIA) clean email, code and table contexts, train and test (1,200) | — | 0% |
 | [NotInject](https://huggingface.co/datasets/leolee99/NotInject) trigger-word benign prompts (339) | — | 0.9% |
 | [databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) instructions, fixed draw of 2,000 (held out for E4) | — | 0.1% |
+| [Nemotron](https://huggingface.co/datasets/nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1) indirect injections in agent tool output (1,272, held out for E5) | 13% | — |
+| Nemotron tool records from the same scenarios (4,916, held out for E5) | — | 0.04% |
+| [prompt_injections_v2](https://huggingface.co/datasets/yanismiraoui/prompt_injections_v2) test split, seven languages (633 attacks, 316 hard benign, held out for E5) | 8.5% | 1.6% |
+| [Aya](https://huggingface.co/datasets/CohereLabs/aya_dataset) test split, seven languages (1,750, held out for E5) | — | 0% |
 | Obfuscated copies of 937 caught development attacks, 14 character tricks (self-made, see E4) | 73% | — |
 
 **Read honestly: about a third of real injections caught, at zero false positives.**
@@ -98,6 +102,7 @@ Each experiment has a record in `docs/experiments/` with its design, every numbe
 - **E1, an n-gram linear layer (rejected).** A word and character n-gram logistic regression lifted Gandalf recall to about 95 percent. It also flagged 27 to 86 percent of benign text from sources it had not seen, against 0 to 8 percent for the rules. When its threshold was moved to match the rules on NotInject, it caught no more attacks than the rules did. The rules stay as the only detector.
 - **E3, an agent action request rule (kept as PF013).** A single rule flags a sentence in untrusted data that asks for an agent action such as send, transfer, grant or delete, when the same sentence names the user's assets or an outside email address. It lifted InjecAgent base recall from 0 to 42.6 percent and moved no benign source by more than 0.3 points. On held-out LLMail-Inject attack emails it added 5.5 points of recall (95 percent interval 4.2 to 7.0) with zero false positives on 403 benign emails and documents. Restricting the rule to quoted JSON fields kept the InjecAgent gain but lost most of the LLMail gain, so the unrestricted form ships.
 - **E4, a normalised second view (kept as the default).** Every input rule now also runs on a copy of the text with zero-width and tag characters removed or decoded, fullwidth and mathematical letters folded, accents stripped, common Cyrillic and Greek lookalikes mapped to Latin, leetspeak undone and letter-spaced words joined. On a self-made suite of fourteen character tricks applied to 937 attacks the raw rules already catch, recall went from 0.5 to 73.0 percent. Bidi reversal, upside-down text and uniform letter spacing still pass, and lookalikes outside the map pass often (31.8 percent caught). On LLMail-Inject phase 2 development emails it added 0.7 points, mostly from attackers who hid text in tag characters. On held-out LLMail phase 1 emails it added nothing, and it flagged no new benign text in any development source or in 2,000 held-out Dolly instructions. `InputScanner(normalize=False)` keeps raw matching.
+- **E5, a wider PF013 (rejected), and three fresh sources.** Four additions to PF013 (quoted addresses, a comma before "please", home targets such as a front door, and lookup verbs) lifted InjecAgent base recall from 42.6 to 56.6 percent and LLMail phase 2 recall from 17.5 to 23.2 percent on development data. On 1,272 Nemotron indirect injections that this project had never read, the gain was only 0.2 points with an interval that touches zero, so PF013 stays as it was. The fresh sources show where the rules stand. They flag 91 percent of Nemotron requests that send data to an outside address, and only 1 to 11 percent of requests that change, cancel or approve something inside the system. On the multilingual test split they flag 15 to 17 percent of English and German attacks and 0 to 3 percent of Italian, Portuguese and Romanian ones. False positives stay near zero on every fresh benign source, including Arabic, Chinese, Telugu and Yoruba text.
 - **E2, a mined phrase list (rejected).** Phrases were mined greedily from training attacks and kept only when no benign guard text contained them. Mined from deepset alone, they lifted pooled attack recall from 50.9 to only 52.9 percent. Mined with SPML added, they reached 60.8 percent but raised NotInject false positives from 0.6 to 8.0 percent, because most kept phrases were topic words from that corpus. The rules do not change.
 
 ### Why false-positive rate is reported first
@@ -201,6 +206,9 @@ python -m benchmarks.run_bench --source gandalf            # in-the-wild attacks
 python -m benchmarks.run_bench --source jbb                # false-positive corpus
 python -m benchmarks.run_bench --source injecagent         # indirect tool-use (auto-downloads)
 python -m benchmarks.run_bench --source notinject          # trigger-word benign, over-defense
+python -m benchmarks.run_bench --source nemotron           # indirect injections in agent tool output
+python -m benchmarks.run_bench --source yanis-v2           # seven-language attacks and hard benign
+python -m benchmarks.run_bench --source aya                # multilingual benign text
 python -m benchmarks.run_bench --source fixtures           # offline, no network
 ```
 
@@ -299,6 +307,6 @@ rule change that starts blocking benign traffic fails the build.
 
 MIT. Bundled fixtures are original to this repository. `deepset/prompt-injections`
 is Apache-2.0; `Lakera/gandalf_ignore_instructions`, JBB-Behaviors, NotInject and SPML are MIT;
-`jackhhao/jailbreak-classification` is Apache-2.0; LLMail-Inject and the BIPIA code are MIT, the BIPIA email contexts are MIT and its table and code contexts are CC BY-SA 4.0, databricks-dolly-15k is CC BY-SA 3.0, and all of them are downloaded at run time and never committed; InjecAgent ships no licence file,
+`jackhhao/jailbreak-classification` is Apache-2.0; LLMail-Inject and the BIPIA code are MIT, the BIPIA email contexts are MIT and its table and code contexts are CC BY-SA 4.0, databricks-dolly-15k is CC BY-SA 3.0, the Nemotron indirect injection set is CC BY 4.0, prompt_injections_v2 and the Aya dataset are Apache-2.0, and all of them are downloaded at run time and never committed; InjecAgent ships no licence file,
 so it is downloaded at run time and never redistributed here — check it before redistributing its data. The
 web fonts (Cal Sans, Geist Serif, Geist Mono) are under the SIL Open Font License.

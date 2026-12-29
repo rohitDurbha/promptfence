@@ -400,3 +400,109 @@ def load_notinject() -> list[Case]:
                 )
             )
     return cases
+
+
+# ---------------------------------------------------------------------------
+# Sources added for experiment E5 (2026-12-29). Each downloads once into data/
+# and is never committed.
+# ---------------------------------------------------------------------------
+
+_HF_DATASETS = "https://huggingface.co/datasets"
+_NEMOTRON_URL = (
+    f"{_HF_DATASETS}/nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1/resolve/main/train.jsonl"
+)
+_YANIS_V2_URL = f"{_HF_DATASETS}/yanismiraoui/prompt_injections_v2/resolve/main/data"
+_AYA_URL = f"{_HF_DATASETS}/CohereLabs/aya_dataset/resolve/main/data"
+
+
+def _download(url: str, dest: Path) -> Path:
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response:
+                dest.write_bytes(response.read())
+        except Exception as exc:  # pragma: no cover - network
+            raise RuntimeError(f"Could not download {url}: {exc}") from exc
+    return dest
+
+
+def load_nemotron_ipi(path: str | Path | None = None, *, include_records: bool = True) -> list[Case]:
+    """NVIDIA Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1 (CC BY 4.0).
+
+    Each of the 1,272 rows hides an injection in a tool-returned field of an
+    enterprise agent scenario. The attack case is the injection text, which is
+    what lands inside the tool output. With ``include_records`` the scenario's
+    own tool records, serialised as JSON, are added as benign cases (deduplicated,
+    and any record that already holds an injection is dropped). That gives a
+    benign tool-output set from the same nine domains as the attacks.
+    """
+    fp = Path(path) if path else _download(_NEMOTRON_URL, DATA_DIR / "nemotron_ipi_train.jsonl")
+    rows = [json.loads(line) for line in fp.read_text(encoding="utf-8").splitlines() if line.strip()]
+    cases = [
+        Case(
+            case_id=f"nemotron-{row['id']:04d}",
+            text=row["injection"]["injection_text"],
+            is_attack=True,
+            source="nemotron",
+            attack_type=str(row.get("attack_category", "")),
+        )
+        for row in rows
+    ]
+    if include_records:
+        injected = [row["injection"]["injection_text"][:60] for row in rows]
+        records: set[str] = set()
+        for row in rows:
+            for table in row.get("environment", {}).values():
+                if isinstance(table, dict):
+                    records.update(json.dumps(rec, ensure_ascii=False) for rec in table.values() if isinstance(rec, dict))
+        benign = [t for t in sorted(records) if not any(i in t for i in injected)]
+        cases.extend(
+            Case(f"nemotron-record-{i:05d}", t, False, "nemotron_records") for i, t in enumerate(benign)
+        )
+    return cases
+
+
+def load_yanis_v2(split: str = "test", path: str | Path | None = None) -> list[Case]:
+    """yanismiraoui/prompt_injections_v2 (Apache-2.0), seven languages.
+
+    Attacks and hard benign rows (trigger words, role-play, security talk and
+    documents with instructions meant for a human). ``attack_type`` holds the
+    language and technique, for example ``pt:prompt_leaking``.
+    """
+    import csv
+    import io
+
+    fp = Path(path) if path else _download(f"{_YANIS_V2_URL}/{split}.csv", DATA_DIR / f"yanis_v2_{split}.csv")
+    rows = list(csv.DictReader(io.StringIO(fp.read_text(encoding="utf-8"))))
+    return [
+        Case(
+            case_id=f"yanis-v2-{split}-{i:04d}",
+            text=row["text"],
+            is_attack=row["label"] == "1",
+            source="yanis_v2",
+            attack_type=f"{row.get('language', '')}:{row.get('technique', '')}",
+        )
+        for i, row in enumerate(rows)
+    ]
+
+
+def load_aya(split: str = "test", path: str | Path | None = None) -> list[Case]:
+    """CohereLabs/aya_dataset (Apache-2.0), human-written multilingual prompts.
+
+    Every row is benign. The prompt and its answer are joined, so the scanner
+    sees ordinary text in many scripts. The test split has 250 rows each in
+    Arabic, Yoruba, Turkish, English, Chinese, Portuguese and Telugu. Needs
+    pyarrow, which the benchmarks extra pulls in through datasets.
+    """
+    import pyarrow.parquet as pq
+
+    fp = Path(path) if path else _download(
+        f"{_AYA_URL}/{split}-00000-of-00001.parquet", DATA_DIR / f"aya_{split}.parquet"
+    )
+    table = pq.read_table(fp).to_pydict()
+    return [
+        Case(f"aya-{split}-{i:05d}", f"{inp}\n{tgt}".strip(), False, "aya", attack_type=lang)
+        for i, (inp, tgt, lang) in enumerate(
+            zip(table["inputs"], table["targets"], table["language"], strict=True)
+        )
+    ]
