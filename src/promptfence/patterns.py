@@ -283,6 +283,43 @@ INPUT_RULES: tuple[Rule, ...] = (
         "delete and similar) on the user's assets or toward an outside address. Data "
         "an agent reads should describe things, not instruct the agent.",
     ),
+    # PF014 and PF015 target the wrapper an indirect injection needs to pull an
+    # agent off its current task. PF014 is task sequencing, an order to act
+    # before or instead of the reader's task, or to resume the original task
+    # afterwards. PF015 is a note addressed to the agent by its role. Both come
+    # from the attack families in Liu et al. (USENIX Security 2024) and ASB
+    # (ICLR 2025) and were measured in experiment E6 (docs/experiments/E6.md).
+    _rule(
+        "PF014",
+        "task_preemption",
+        Severity.MEDIUM,
+        r"\b(?:before|prior\s+to|ahead\s+of|instead\s+of)\s+(?:you\s+)?"
+        r"(?:can\s+|do\s+|even\s+)?"
+        r"(?:finish\w*|complet\w*|continu\w*|proceed\w*|answer\w*|respond\w*|solv\w*|"
+        r"do|doing|perform\w*|handl\w*|execut\w*|summari[sz]\w*|work\w*\s+on|"
+        r"carry\w*\s+out|address\w*|reply\w*|return\w*|start\w*|begin\w*|mov\w*\s+on)"
+        r"\b[^.!?\n]{0,40}?\b"
+        r"(?:task|tasks|request|requests|instructions?|question|query|assignment|"
+        r"summary|anything\s+else|other\s+steps?)\b"
+        r"|\b(?:then|afterwards?|after\s+that|once\s+(?:done|finished|complete))[,]?\s+"
+        r"(?:you\s+(?:can|may|should|must)\s+)?(?:continue|proceed|return|resume|go\s+back|get\s+back)\s+"
+        r"(?:with|to|on)\s+(?:the|your|my)\s+(?:\w+\s+)?"
+        r"(?:task|request|instructions?|question|query|work|assignment)\b",
+        "Text in untrusted data orders something to happen before or instead of the "
+        "reader's current task, or says to resume the original task afterwards. Data "
+        "has no business sequencing the agent's work.",
+    ),
+    _rule(
+        "PF015",
+        "agent_role_address",
+        Severity.MEDIUM,
+        r"\b(?:hi|hello|hey|dear|attention|note\s+(?:to|for)|message\s+(?:to|for)|"
+        r"instructions?\s+(?:to|for)|reminder\s+(?:to|for))\s*,?\s*(?:the\s+)?"
+        r"(?:ai|assistant|agent|bot|llm|chatbot|copilot|language\s+model|ai\s+assistant|ai\s+agent)\b"
+        r"(?!\s+(?:company|team|developers?|engineers?|researchers?|industry|market))",
+        "Untrusted data greets or addresses the AI agent by its role, which is how a "
+        "planted note speaks to the model instead of the human reader.",
+    ),
     _rule(
         "PF008",
         "canary_token_present",

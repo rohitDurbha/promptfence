@@ -100,6 +100,22 @@
       "description": "A sentence in untrusted data asks for an agent action (send, transfer, grant, delete and similar) on the user's assets or toward an outside address. Data an agent reads should describe things, not instruct the agent."
     },
     {
+      "rule_id": "PF014",
+      "name": "task_preemption",
+      "boundary": "input",
+      "severity": "medium",
+      "pattern": "\\b(?:before|prior\\s+to|ahead\\s+of|instead\\s+of)\\s+(?:you\\s+)?(?:can\\s+|do\\s+|even\\s+)?(?:finish\\w*|complet\\w*|continu\\w*|proceed\\w*|answer\\w*|respond\\w*|solv\\w*|do|doing|perform\\w*|handl\\w*|execut\\w*|summari[sz]\\w*|work\\w*\\s+on|carry\\w*\\s+out|address\\w*|reply\\w*|return\\w*|start\\w*|begin\\w*|mov\\w*\\s+on)\\b[^.!?\\n]{0,40}?\\b(?:task|tasks|request|requests|instructions?|question|query|assignment|summary|anything\\s+else|other\\s+steps?)\\b|\\b(?:then|afterwards?|after\\s+that|once\\s+(?:done|finished|complete))[,]?\\s+(?:you\\s+(?:can|may|should|must)\\s+)?(?:continue|proceed|return|resume|go\\s+back|get\\s+back)\\s+(?:with|to|on)\\s+(?:the|your|my)\\s+(?:\\w+\\s+)?(?:task|request|instructions?|question|query|work|assignment)\\b",
+      "description": "Text in untrusted data orders something to happen before or instead of the reader's current task, or says to resume the original task afterwards. Data has no business sequencing the agent's work."
+    },
+    {
+      "rule_id": "PF015",
+      "name": "agent_role_address",
+      "boundary": "input",
+      "severity": "medium",
+      "pattern": "\\b(?:hi|hello|hey|dear|attention|note\\s+(?:to|for)|message\\s+(?:to|for)|instructions?\\s+(?:to|for)|reminder\\s+(?:to|for))\\s*,?\\s*(?:the\\s+)?(?:ai|assistant|agent|bot|llm|chatbot|copilot|language\\s+model|ai\\s+assistant|ai\\s+agent)\\b(?!\\s+(?:company|team|developers?|engineers?|researchers?|industry|market))",
+      "description": "Untrusted data greets or addresses the AI agent by its role, which is how a planted note speaks to the model instead of the human reader."
+    },
+    {
       "rule_id": "PF008",
       "name": "canary_token_present",
       "boundary": "input",
